@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 24px;
+        }
+
+        .main-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            height: fit-content;
+        }
+
+        .history-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            height: fit-content;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .main-panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 18px;
+            font-weight: 500;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .input-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px 24px;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 16px;
+            font-family: inherit;
+            line-height: 1.6;
+            background: #fafafa;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+
+        .input-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-textarea.error {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .input-textarea::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .response-container, .error-container {
+            margin-top: 32px;
+            padding: 24px;
+            border-radius: 16px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .response-container {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-left: 4px solid #667eea;
+        }
+
+        .error-container {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border-left: 4px solid #ef4444;
+        }
+
+        .response-header, .error-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .ai-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .error-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .response-label, .error-label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 16px;
+        }
+
+        .response-text, .error-text {
+            color: #4b5563;
+            line-height: 1.7;
+            font-size: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .error-text {
+            color: #dc2626;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .history-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clear-btn {
+            background: none;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: auto;
+        }
+
+        .clear-btn:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+        .history-item {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 3px solid #667eea;
+        }
+
+        .history-timestamp {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+
+        .history-question {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .history-response {
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .validation-error {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .powered-by {
+            text-align: center;
+            margin-top: 24px;
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .powered-by a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .main-panel, .history-panel {
+                padding: 24px;
+                margin: 10px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-panel">
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h1 class="title">Nexus AI Assistant</h1>
+                <p class="subtitle">The all new AI assistant</p>
+            </div>
+            
+            <form method="POST" id="chatForm">
+                <div class="input-container">
+                    <textarea 
+                        name="user_input" 
+                        id="userInput"
+                        class="input-textarea" 
+                        placeholder="Ask me anything... I'm here to help with questions, creative writing, problem-solving, and more!"
+                        required
+                    ></textarea>
+                    <div id="validationError" class="validation-error" style="display: none;">
+                        <i class="material-icons">error</i>
+                        <span id="errorText"></span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i>
+                    Send Message
+                </button>
+            </form>
+            
+            {% if error %}
+            <div class="error-container">
+                <div class="error-header">
+                    <div class="error-avatar">
+                        <i class="material-icons">error</i>
+                    </div>
+                    <div class="error-label">Error</div>
+                </div>
+                <div class="error-text">{{ error }}</div>
+            </div>
+            {% endif %}
+            
+            {% if output %}
+            <div class="response-container">
+                <div class="response-header">
+                    <div class="ai-avatar">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="response-label">AI Response</div>
+                </div>
+                <div class="response-text">{{ output }}</div>
+            </div>
+            {% endif %}
+            
+            <div class="powered-by">
+                Powered by <a href="https://pypi.org/project/my-ai-lib-lena/" target="_blank">my-ai-lib-lena</a> 
+                & <a href="https://groq.com" target="_blank">Groq</a>
+            </div>
+        </div>
+
+        <div class="history-panel">
+            <div class="history-header">
+                <h3 class="history-title">
+                    <i class="material-icons">history</i>
+                    Conversation History
+                </h3>
+                {% if history %}
+                <button class="clear-btn" onclick="clearHistory()">
+                    <i class="material-icons" style="font-size: 14px;">clear</i>
+                    Clear
+                </button>
+                {% endif %}
+            </div>
+            
+            {% if history %}
+                {% for item in history|reverse %}
+                <div class="history-item">
+                    <div class="history-timestamp">{{ item.timestamp }}</div>
+                    <div class="history-question">Q: {{ item.question|truncate(100) }}</div>
+                    <div class="history-response">A: {{ item.response|truncate(150) }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; color: #9ca3af; padding: 40px 20px;">
+                    <i class="material-icons" style="font-size: 48px; margin-bottom: 16px;">chat_bubble_outline</i>
+                    <p>No conversations yet. Start chatting to see your history here!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Auto-focus textarea on page load
+        document.querySelector('#userInput').focus();
+        
+        // Auto-resize textarea
+        const textarea = document.querySelector('#userInput');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(120, this.scrollHeight) + 'px';
+            
+            // Hide validation error when user starts typing
+            hideValidationError();
+        });
+        
+        // Form validation and submission
+        document.querySelector('#chatForm').addEventListener('submit', function(e) {
+            const input = document.querySelector('#userInput').value.trim();
+            
+            if (!input) {
+                e.preventDefault();
+                showValidationError('Please enter a question or message before submitting.');
+                return;
+            }
+            
+            if (input.length > 1000) {
+                e.preventDefault();
+                showValidationError('Your message is too long. Please keep it under 1000 characters.');
+                return;
+            }
+            
+            // Show loading state
+            const btn = document.querySelector('#submitBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Thinking...';
+            btn.disabled = true;
+        });
+        
+        function showValidationError(message) {
+            const errorDiv = document.querySelector('#validationError');
+            const errorText = document.querySelector('#errorText');
+            const textarea = document.querySelector('#userInput');
+            
+            errorText.textContent = message;
+            errorDiv.style.display = 'flex';
+            textarea.classList.add('error');
+        }
+        
+        function hideValidationError() {
+            const errorDiv = document.querySelector('#validationError');
+            const textarea = document.querySelector('#userInput');
+            
+            errorDiv.style.display = 'none';
+            textarea.classList.remove('error');
+        }
+        
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear your conversation history?')) {
+                fetch('/clear_history', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        location.reload();
+                    }
+                });
+            }
+        }
+        
+        // Clear form after successful submission
+        window.addEventListener('load', function() {
+            if (document.querySelector('.response-container, .error-container')) {
+                document.querySelector('#userInput').value = '';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+Flask==2.3.2
+requests==2.32.0
+my_ai_lib_lena==0.1.0
